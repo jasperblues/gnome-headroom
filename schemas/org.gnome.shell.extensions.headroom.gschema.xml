@@ -24,7 +24,7 @@
     <key name="panel-style" enum="org.gnome.shell.extensions.headroom.PanelStyle">
       <default>'icon'</default>
       <summary>What the top bar shows</summary>
-      <description>icon: the brain plus a small meter of plan headroom left. percent: also the % left. full: also today's token count.</description>
+      <description>icon: just the brain, turning yellow then red as plan headroom runs low. percent: also the % left. full: also today's token count.</description>
     </key>
   </schema>
 </schemalist>

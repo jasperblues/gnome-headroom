@@ -36,7 +36,6 @@ const LIMITS_EVERY_S = 300;
 const TOKENS_EVERY_S = 120;
 const STALE_ON_OPEN_S = 60;
 const TRACK_PX = 292;
-const METER_PX = 14;
 const SPARKS = '▁▂▃▄▅▆▇█';
 
 class ToolMissing extends Error {}
@@ -210,14 +209,8 @@ class Headroom extends PanelMenu.Button {
             gicon: Gio.icon_new_for_string(`${ext.path}/icons/brain-symbolic.svg`),
             style_class: 'system-status-icon headroom-icon',
         });
-        // Small vertical meter of headroom left, so the icon alone tells you how much is left.
-        this._meter = new St.Widget({style_class: 'headroom-meter', y_align: Clutter.ActorAlign.CENTER});
-        this._meterFill = new St.Widget({style_class: 'headroom-meter-fill', y_align: Clutter.ActorAlign.END});
-        this._meter.layout_manager = new Clutter.BinLayout();
-        this._meter.add_child(this._meterFill);
         this._label = label('…', 'headroom-panel-label', {y_align: Clutter.ActorAlign.CENTER});
         box.add_child(this._icon);
-        box.add_child(this._meter);
         box.add_child(this._label);
         this.add_child(box);
 
@@ -329,7 +322,7 @@ class Headroom extends PanelMenu.Button {
     _render() {
         if (!this._label)
             return;
-        // Panel: brain + meter of the tightest main window's headroom; optionally % left and today's tokens.
+        // Panel: brain, coloured by the tightest main window's headroom; optionally % left and today's tokens.
         const main = this._windows().filter(w => !this._limits.usage.extraRateWindows?.some(x => x.window === w.window));
         const tightest = main.reduce((a, w) => (!a || w.window.usedPercent > a.window.usedPercent ? w : a), null);
         const today = this._today();
@@ -351,9 +344,7 @@ class Headroom extends PanelMenu.Button {
         this._label.text = parts.length ? parts.join(' · ') : failed ? '⚠' : style === 'icon' ? '' : '…';
         this._label.visible = this._label.text !== '';
 
-        this._meter.visible = left !== null;
-        this._meterFill.set_style(`height: ${Math.max(1, Math.round(METER_PX * (left ?? 0) / 100))}px;`);
-        for (const actor of [this._label, this._icon, this._meterFill]) {
+        for (const actor of [this._label, this._icon]) {
             actor.remove_style_class_name('warn');
             actor.remove_style_class_name('crit');
             if (sev)
@@ -470,7 +461,7 @@ class Headroom extends PanelMenu.Button {
                 GLib.source_remove(id);
         }
         this._limitsTimer = this._tokensTimer = 0;
-        this._label = this._meter = this._meterFill = null;
+        this._label = null;
         super.destroy();
     }
 });
