@@ -23,17 +23,22 @@ const CODEXBAR_CANDIDATES = [
     '/usr/bin/codexbar',
 ];
 // ccusage is a Node CLI, typically installed under a version manager that only interactive shells load.
+// $1 = the extension's folder, $2 = a configured ccusage (else the one on PATH).
+// slim.mjs first brings a slim mirror of the transcripts up to date (usage lines only, read incrementally), and ccusage
+// reads that instead of every transcript: about 0.3 s instead of several seconds and GBs of memory. If node or the
+// mirror fails, ccusage reads the transcripts as before.
 const CCUSAGE_SCRIPT =
-    'export PATH="$HOME/.local/bin:$HOME/.bun/bin:$HOME/.volta/bin:$PATH"; ' +
-    'command -v ccusage >/dev/null || . "${NVM_DIR:-$HOME/.nvm}/nvm.sh" >/dev/null 2>&1; ' +
-    'command -v ccusage >/dev/null || exit 127; ' +
-    'exec ccusage daily --json --offline';
+    'export PATH="$HOME/.local/bin:$HOME/.bun/bin:$HOME/.volta/bin:$PATH"; CC="${2:-ccusage}"; ' +
+    'command -v "$CC" >/dev/null || . "${NVM_DIR:-$HOME/.nvm}/nvm.sh" >/dev/null 2>&1; ' +
+    'command -v "$CC" >/dev/null || exit 127; ' +
+    'if command -v node >/dev/null && slim=$(nice -n 10 node "$1/slim.mjs" 2>/dev/null); then export CLAUDE_CONFIG_DIR="$slim"; fi; ' +
+    'exec nice -n 10 "$CC" daily --json --offline';
 const NOT_FOUND = 127;
 
 const PROVIDER_NAMES = {claude: 'Claude', codex: 'Codex', gemini: 'Gemini', cursor: 'Cursor', copilot: 'Copilot', openai: 'OpenAI', zai: 'z.ai'};
 
 const LIMITS_EVERY_S = 300;
-const TOKENS_EVERY_S = 120;
+const TOKENS_EVERY_S = 120;   // cheap now: ccusage reads the slim mirror (slim.mjs), not every transcript
 const STALE_ON_OPEN_S = 60;
 const TRACK_PX = 292;
 const SPARKS = '▁▂▃▄▅▆▇█';
@@ -61,10 +66,10 @@ function findCodexbar(configured) {
     return GLib.find_program_in_path('codexbar') ?? CODEXBAR_CANDIDATES.find(isExecutable) ?? null;
 }
 
-function ccusageArgv(configured) {
-    if (configured)
-        return isExecutable(configured) ? [configured, 'daily', '--json', '--offline'] : null;
-    return ['/bin/bash', '-c', CCUSAGE_SCRIPT];
+function ccusageArgv(configured, extPath) {
+    if (configured && !isExecutable(configured))
+        return null;
+    return ['/bin/bash', '-c', CCUSAGE_SCRIPT, 'headroom', extPath, configured ?? ''];
 }
 
 function providerName(id) {
@@ -279,7 +284,7 @@ class Headroom extends PanelMenu.Button {
     }
 
     async _refreshTokens() {
-        const argv = ccusageArgv(this._settings.get_string('ccusage-path'));
+        const argv = ccusageArgv(this._settings.get_string('ccusage-path'), this._ext.path);
         try {
             if (!argv)
                 throw new ToolMissing();
