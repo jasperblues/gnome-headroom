@@ -89,3 +89,50 @@
 .headroom-note {
   max-width: 300px;
 }
+
+/* GNOME light mode: extension.js adds .headroom-light to the panel button and the menu. */
+.headroom-light .headroom-panel-label.warn { color: #9a6700; }
+.headroom-light .headroom-panel-label.crit { color: #c01c28; }
+.headroom-light .headroom-icon.warn { color: #9a6700; }
+.headroom-light .headroom-icon.crit { color: #c01c28; }
+
+/* The overview is dark in light mode too, and the panel is transparent over it. */
+#panel:overview .headroom-light .headroom-panel-label.warn { color: #f5c211; }
+#panel:overview .headroom-light .headroom-panel-label.crit { color: #ed333b; }
+#panel:overview .headroom-light .headroom-icon.warn { color: #f5c211; }
+#panel:overview .headroom-light .headroom-icon.crit { color: #ed333b; }
+
+.headroom-light .headroom-dim { color: rgba(0, 0, 0, 0.7); }
+.headroom-light .headroom-track { background-color: rgba(0, 0, 0, 0.15); }
+.headroom-light .headroom-record { color: #9a6700; }
+
+.headroom-light .headroom-fill { background-color: #3584e4; }
+.headroom-light .headroom-fill.warn { background-color: #c88800; }
+.headroom-light .headroom-fill.crit { background-color: #e01b24; }
+
+/* Blur my Shell with light popups: a light tint and dark text, not the dark tint above. */
+.bms-popup-background-light .popup-menu-content.headroom-menu.headroom-light,
+.bms-popup-surface-light .popup-menu-content.headroom-menu.headroom-light {
+  background-color: rgba(250, 250, 251, 0.75) !important;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.bms-popup-background-light .popup-menu-content.headroom-menu.headroom-light .popup-menu-item,
+.bms-popup-surface-light .popup-menu-content.headroom-menu.headroom-light .popup-inactive-menu-item {
+  color: rgba(0, 0, 0, 0.85);
+}
+
+/* Blur my Shell can be set to dark popups in light mode: those keep the dark tint, so they
+   need the dark colours back. */
+.bms-popup-background-dark .headroom-light .headroom-dim,
+.bms-popup-surface-dark .headroom-light .headroom-dim { color: rgba(255, 255, 255, 0.75); }
+.bms-popup-background-dark .headroom-light .headroom-track,
+.bms-popup-surface-dark .headroom-light .headroom-track { background-color: rgba(255, 255, 255, 0.12); }
+.bms-popup-background-dark .headroom-light .headroom-record,
+.bms-popup-surface-dark .headroom-light .headroom-record { color: #f5c211; }
+.bms-popup-background-dark .headroom-light .headroom-fill,
+.bms-popup-surface-dark .headroom-light .headroom-fill { background-color: #62a0ea; }
+.bms-popup-background-dark .headroom-light .headroom-fill.warn,
+.bms-popup-surface-dark .headroom-light .headroom-fill.warn { background-color: #f5c211; }
+.bms-popup-background-dark .headroom-light .headroom-fill.crit,
+.bms-popup-surface-dark .headroom-light .headroom-fill.crit { background-color: #ed333b; }

@@ -238,6 +238,10 @@ class Headroom extends PanelMenu.Button {
         this.add_child(box);
 
         this.menu.box.add_style_class_name('headroom-menu');
+        St.Settings.get().connectObject(
+            'notify::color-scheme', () => this._syncStyleVariant(),
+            'notify::high-contrast', () => this._syncStyleVariant(), this);
+        this._syncStyleVariant();
         this._limitsCard = new Card();
         this._tokensCard = new Card();
         this.menu.addMenuItem(this._limitsCard);
@@ -270,6 +274,19 @@ class Headroom extends PanelMenu.Button {
             this._refreshTokens();
             return GLib.SOURCE_CONTINUE;
         });
+    }
+
+    // A class rather than stylesheet-light.css: GNOME ranks rules from an @import below other
+    // extensions' rules, so the tint over Blur my Shell would be lost.
+    // GNOME's high-contrast theme is dark even in light mode, and getStyleVariant() ignores it.
+    _syncStyleVariant() {
+        const light = Main.getStyleVariant() === 'light' && !St.Settings.get().high_contrast;
+        for (const actor of [this, this.menu.box]) {
+            if (light)
+                actor.add_style_class_name('headroom-light');
+            else
+                actor.remove_style_class_name('headroom-light');
+        }
     }
 
     _refresh(force, staleS = 0) {
