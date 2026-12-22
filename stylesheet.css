@@ -17,6 +17,15 @@
   color: rgba(255, 255, 255, 0.95);
 }
 
+/* Items can have their own dark text colour, which beats the one above: from Blur my Shell's
+   light style, or (when it preserves the shell theme) from GNOME's light theme, for the
+   inactive items only. Leave Refresh alone there: its hover background is light too. */
+.bms-popup-background-light .popup-menu-content.headroom-menu .popup-menu-item,
+.bms-popup-surface-light .popup-menu-content.headroom-menu .popup-inactive-menu-item,
+.bms-popup-surface-dark .popup-menu-content.headroom-menu .popup-inactive-menu-item {
+  color: rgba(255, 255, 255, 0.95);
+}
+
 .headroom-card {
   spacing: 4px;
   min-width: 300px;
