@@ -7,6 +7,16 @@
 .headroom-icon.warn { color: #f5c211; }
 .headroom-icon.crit { color: #ed333b; }
 
+/* Blur my Shell makes menus fully transparent over a blur, which turns mid-grey above a
+   white window. Tint it so the text stays readable; without it, the theme's background stays. */
+.bms-popup-background-light .popup-menu-content.headroom-menu,
+.bms-popup-background-dark .popup-menu-content.headroom-menu,
+.bms-popup-surface-light .popup-menu-content.headroom-menu,
+.bms-popup-surface-dark .popup-menu-content.headroom-menu {
+  background-color: rgba(28, 28, 32, 0.75) !important;
+  color: rgba(255, 255, 255, 0.95);
+}
+
 .headroom-card {
   spacing: 4px;
   min-width: 300px;
@@ -19,7 +29,7 @@
 
 .headroom-dim {
   font-size: 0.85em;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .headroom-big {

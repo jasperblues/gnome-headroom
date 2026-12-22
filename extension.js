@@ -40,7 +40,6 @@ const PROVIDER_NAMES = {claude: 'Claude', codex: 'Codex', gemini: 'Gemini', curs
 const LIMITS_EVERY_S = 300;
 const TOKENS_EVERY_S = 120;   // cheap now: ccusage reads the slim mirror (slim.mjs), not every transcript
 const STALE_ON_OPEN_S = 60;
-const TRACK_PX = 292;
 const SPARKS = '▁▂▃▄▅▆▇█';
 
 class ToolMissing extends Error {}
@@ -160,16 +159,35 @@ function row(left, right, leftClass, rightClass) {
     return box;
 }
 
+// The track stretches to the menu's width, so the fill is sized from the track's real allocation.
+const Track = GObject.registerClass(
+class Track extends St.Widget {
+    _init(fraction, fill) {
+        super._init({style_class: 'headroom-track', x_expand: true});
+        this._fraction = fraction;
+        this._fill = fill;
+        this.add_child(fill);
+    }
+
+    vfunc_allocate(box) {
+        this.set_allocation(box);
+        const content = this.get_theme_node().get_content_box(box);
+        const width = Math.round(content.get_width() * this._fraction);
+        if (this.text_direction === Clutter.TextDirection.RTL)
+            content.x1 = content.x2 - width;
+        else
+            content.x2 = content.x1 + width;
+        this._fill.allocate(content);
+    }
+});
+
 function bar(usedPercent) {
     const left = 100 - usedPercent;
-    const track = new St.Widget({style_class: 'headroom-track', style: `width: ${TRACK_PX}px;`});
     const fill = new St.Widget({style_class: 'headroom-fill'});
     const sev = severity(left);
     if (sev)
         fill.add_style_class_name(sev);
-    fill.set_style(`width: ${Math.round(TRACK_PX * Math.max(0, Math.min(100, left)) / 100)}px;`);
-    track.add_child(fill);
-    return track;
+    return new Track(Math.max(0, Math.min(100, left)) / 100, fill);
 }
 
 // A non-interactive menu item holding a vertical stack of widgets we rebuild on each refresh.
@@ -219,6 +237,7 @@ class Headroom extends PanelMenu.Button {
         box.add_child(this._label);
         this.add_child(box);
 
+        this.menu.box.add_style_class_name('headroom-menu');
         this._limitsCard = new Card();
         this._tokensCard = new Card();
         this.menu.addMenuItem(this._limitsCard);
